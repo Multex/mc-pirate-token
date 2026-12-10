@@ -1,4 +1,21 @@
 {
   "item.piratetoken.pirate_token": "Pirate Token",
-  "tooltip.piratetoken.pirate_token.desc": "Use it to pick from the pirate treasure shop"
+  "tooltip.piratetoken.pirate_token.desc": "Use it to pick from the pirate treasure shop",
+  "gui.piratetoken.banner.title": "PIRATE SHOP ACCESS",
+  "gui.piratetoken.banner.subtitle": "Choose your treasure!",
+  "gui.piratetoken.shop.title": "Pirate Treasure Shop",
+  "gui.piratetoken.search_hint": "Search name, id, or @mod",
+  "gui.piratetoken.selected_count": "Selected: %s / %s",
+  "gui.piratetoken.select_prompt": "Click an item to choose your treasure",
+  "gui.piratetoken.empty_search": "No matching treasures found",
+  "gui.piratetoken.claim": "Claim",
+  "gui.piratetoken.clear": "Clear",
+  "gui.piratetoken.cancel": "Cancel",
+  "gui.piratetoken.pool_range": "Pool amount: %s-%s",
+  "gui.piratetoken.pool_exact": "Pool amount: %s",
+  "gui.piratetoken.skip_hint": "Click or press any key to skip",
+  "message.piratetoken.session_expired": "Your Pirate Token session expired. Use the token again.",
+  "message.piratetoken.invalid_selection": "Invalid treasure selection.",
+  "message.piratetoken.missing_token": "You no longer hold a Pirate Token.",
+  "message.piratetoken.claimed": "Pirate treasure claimed!"
 }

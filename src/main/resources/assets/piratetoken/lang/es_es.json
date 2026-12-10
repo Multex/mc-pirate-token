@@ -1,0 +1,21 @@
+{
+  "item.piratetoken.pirate_token": "Ficha Pirata",
+  "tooltip.piratetoken.pirate_token.desc": "Úsala para elegir en la tienda del tesoro pirata",
+  "gui.piratetoken.banner.title": "ACCESO A LA TIENDA PIRATA",
+  "gui.piratetoken.banner.subtitle": "¡Elige tu tesoro!",
+  "gui.piratetoken.shop.title": "Tienda del Tesoro Pirata",
+  "gui.piratetoken.search_hint": "Buscar nombre, id o @mod",
+  "gui.piratetoken.selected_count": "Seleccionados: %s / %s",
+  "gui.piratetoken.select_prompt": "Haz clic en un objeto para elegir tu tesoro",
+  "gui.piratetoken.empty_search": "No se encontraron tesoros",
+  "gui.piratetoken.claim": "Reclamar",
+  "gui.piratetoken.clear": "Limpiar",
+  "gui.piratetoken.cancel": "Cancelar",
+  "gui.piratetoken.pool_range": "Cantidad del lote: %s-%s",
+  "gui.piratetoken.pool_exact": "Cantidad del lote: %s",
+  "gui.piratetoken.skip_hint": "Haz clic o pulsa una tecla para saltar",
+  "message.piratetoken.session_expired": "Tu sesión de Ficha Pirata expiró. Usa la ficha de nuevo.",
+  "message.piratetoken.invalid_selection": "Selección de tesoro no válida.",
+  "message.piratetoken.missing_token": "Ya no tienes una Ficha Pirata en tu inventario.",
+  "message.piratetoken.claimed": "¡Tesoro pirata reclamado!"
+}

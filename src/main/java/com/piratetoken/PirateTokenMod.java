@@ -4,10 +4,15 @@ import com.mojang.logging.LogUtils;
 import com.piratetoken.config.ConfigCache;
 import com.piratetoken.config.PirateTokenClientConfig;
 import com.piratetoken.config.PirateTokenCommonConfig;
+import com.piratetoken.network.ModNetworking;
 import com.piratetoken.registry.ModItems;
 import com.piratetoken.registry.ModLootModifiers;
+import com.piratetoken.session.TokenSessionManager;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -34,10 +39,22 @@ public class PirateTokenMod {
         modEventBus.addListener(ConfigCache::onReload);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::addCreative);
+
+        MinecraftForge.EVENT_BUS.addListener(this::onPlayerLogout);
+        MinecraftForge.EVENT_BUS.addListener(this::onServerStopping);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ModNetworking::register);
         LOGGER.info("Pirate Token loaded");
+    }
+
+    private void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        TokenSessionManager.INSTANCE.clearPlayer(event.getEntity().getUUID());
+    }
+
+    private void onServerStopping(ServerStoppingEvent event) {
+        TokenSessionManager.INSTANCE.clearAll();
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
