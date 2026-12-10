@@ -1,0 +1,26 @@
+# Pirate Token — example: fast, quiet reveal
+#
+# Target file: config/piratetoken-client.toml (client side only).
+# Replace the generated file's contents with this one, or copy the values you need.
+#
+# All keys below exist in PirateTokenClientConfig.java and live under [animation].
+
+[animation]
+	# false opens the shop immediately, same as skipToShopDirectly = true.
+	enabled = true
+
+	# Scales the ~1.65 s intro. Range 0.25..2.5.
+	# 0.35 ≈ 0.58 s — snappy but still visible.
+	durationMultiplier = 0.35
+
+	# true overrides the other animation keys and opens the shop instantly.
+	# Use this on servers where players open many tokens in a row.
+	skipToShopDirectly = false
+
+	# Show the vanilla totem pop when the token is used.
+	# Only applies when enabled = true and skipToShopDirectly = false.
+	playVanillaTotemPop = true
+
+	# Shop UI sound volume, 0.0..1.0. 0.0 mutes the shop's UI sounds.
+	# Token-use and reward sounds are server-side and not scaled by this.
+	soundVolume = 0.5

@@ -204,6 +204,7 @@ public class PirateShopScreen extends Screen {
     protected void init() {
         super.init();
         this.visibleRows = (this.height >= 248) ? 5 : 4;
+        this.scrollRow = Mth.clamp(this.scrollRow, 0, getMaxScrollRow());
         int gridH = this.visibleRows * SLOT_SIZE;
         this.panelHeight = 10 + 26 + 6 + 18 + 6 + gridH + 6 + 24 + 6 + 20 + 10;
         this.panelLeft = (this.width - PANEL_W) / 2;

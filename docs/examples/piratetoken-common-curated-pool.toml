@@ -1,0 +1,112 @@
+# Pirate Token — modpack example: curated pool
+#
+# Target file: config/piratetoken-common.toml (server side; the client copy is ignored for loot/claims).
+# Replace the generated file's contents with this one, or copy the values you need.
+#
+# What this setup does:
+#   - 12% chance for a token on eligible chest rolls
+#   - Token is placed inside the chest loot (IN_CHEST) instead of given to the opener
+#   - The shop offers only the curated pool, with 2 picks per token
+#   - Lootr/Quark friendly: the path filter "chests/" matches chest tables in any namespace,
+#     and the empty block filters accept every container block. Tighten them only if needed.
+#
+# All keys below exist in PirateTokenCommonConfig.java. Enum values are case-sensitive.
+
+[drop]
+	# 0.0 disables drops entirely. This is a per-roll chance after the filters pass.
+	dropChance = 0.12
+
+	# DIRECT_TO_PLAYER = give the token to the player who opened the chest
+	#                    (falls back to chest loot for hoppers, minecart chests without a
+	#                    player, dead players, and fake players).
+	# IN_CHEST         = always add the token to the generated loot.
+	deliveryMode = "IN_CHEST"
+
+	# Loot tables that may drop tokens.
+	#   With ':'    -> full id or id prefix, e.g. "minecraft:chests/", "quark:chests/"
+	#   Without ':' -> matches anywhere in the path, e.g. "chests/"
+	# "chests/" is the Lootr/Quark-safe default: it matches vanilla, modded, and Lootr-replayed
+	# chest tables without listing every mod. Empty list = all loot tables.
+	lootTableAllowlist = ["chests/"]
+
+	# Never drop from these tables. Same matching rules; this list wins over the allowlist.
+	# Spawn bonus chest is a tutorial chest, so keep it out of the loot pool.
+	lootTableBlocklist = ["minecraft:chests/spawn_bonus_chest"]
+
+	# Container blocks that may drop tokens: "mod:block" or "#namespace:tag". Empty = any block.
+	# Only checked when the loot origin has a block entity, so minecart/boat chests are unaffected.
+	# Lootr and Quark work with the empty default. If you tighten this, add "#forge:chests"
+	# (and check the tag covers the Lootr/Quark chests you use).
+	blockAllowlist = []
+
+	# Containers that never drop tokens. Same syntax; wins over the allowlist.
+	# Example: blockBlocklist = ["minecraft:ender_chest"]
+	blockBlocklist = []
+
+[shop]
+	# ALL_ITEMS         = every registered item minus allItemsBlocklist/spawn eggs.
+	# CONFIGURED_POOL   = only the entries in configuredPool below.
+	selectionMode = "CONFIGURED_POOL"
+
+	# Picks granted by one token, 1..16. With 2, the player chooses two entries from the pool.
+	picksPerToken = 2
+
+	# Stack size per pick in ALL_ITEMS mode, 1..64 (capped by the item's max stack size).
+	# Unused in CONFIGURED_POOL mode, but keep it valid for easy switching.
+	allItemsDefaultCount = 1
+
+	# Items never offered in ALL_ITEMS mode. Unused in CONFIGURED_POOL mode; kept at the
+	# built-in defaults so switching back to ALL_ITEMS stays safe.
+	allItemsBlocklist = [
+		"minecraft:command_block",
+		"minecraft:chain_command_block",
+		"minecraft:repeating_command_block",
+		"minecraft:barrier",
+		"minecraft:structure_block",
+		"minecraft:structure_void",
+		"minecraft:jigsaw",
+		"minecraft:debug_stick",
+		"minecraft:light",
+		"minecraft:bedrock",
+		"minecraft:knowledge_book",
+		"minecraft:spawner",
+		"minecraft:end_portal_frame",
+		"piratetoken:pirate_token"
+	]
+
+	# Exclude spawn eggs from ALL_ITEMS mode. Unused in CONFIGURED_POOL mode.
+	blockSpawnEggs = true
+
+	# Curated pool. Formats:
+	#   "item_id|min|max|weight"  random count in [min, max]
+	#   "item_id|count"           fixed count
+	#   "item_id"                 one item
+	#
+	# Counts: 1..64. Weight: 1..10000. min > max is swapped automatically.
+	# Ids are lowercase; a missing namespace means minecraft.
+	# Unknown items and malformed lines are skipped with a warning; an empty result uses the
+	# built-in fallback pool.
+	#
+	# Weight note (0.1.0): weights are validated and stored, but the shop is player-choice,
+	# so they do NOT bias picks. Only the min/max counts affect the reward.
+	#
+	# All entries below are vanilla 1.20.1, so this file works without other mods.
+	configuredPool = [
+		"minecraft:gold_ingot|6|16|30",
+		"minecraft:emerald|4|10|24",
+		"minecraft:lapis_lazuli|8|24|20",
+		"minecraft:diamond|2|6|18",
+		"minecraft:experience_bottle|4|10|16",
+		"minecraft:name_tag|1|1|6",
+		"minecraft:saddle|1|1|6",
+		"minecraft:netherite_scrap|1|2|6",
+		"minecraft:diamond_horse_armor|1|1|4",
+		"minecraft:enchanted_golden_apple|1|1|2",
+		"minecraft:totem_of_undying|1|1|2"
+	]
+
+	# Ticks an open shop stays valid, 200..24000 (20 ticks = 1 second; 2400 = 2 minutes).
+	sessionTimeoutTicks = 2400
+
+	# Item cooldown after using a token, 0..200 ticks (20 = 1 second).
+	useCooldownTicks = 20
