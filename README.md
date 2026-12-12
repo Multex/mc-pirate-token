@@ -46,7 +46,7 @@ The server's common config is authoritative. The server sends the active selecti
 
 | Key | Default | Notes |
 |---|---|---|
-| `dropChance` | `0.08` | `0.0`–`1.0`. Chance that an already-matching roll adds a token. `0.0` disables drops. |
+| `dropChance` | `1 / 7000` (~`1.43e-4`) | `0.0`–`1.0`. Chance that an already-matching roll adds a token. `0.0` disables drops. |
 | `deliveryMode` | `DIRECT_TO_PLAYER` | `DIRECT_TO_PLAYER` or `IN_CHEST`. Direct delivery falls back to chest loot for hoppers, minecarts without a player, dead players, and fake players. |
 | `lootTableAllowlist` | `["chests/"]` | Loot table ids that may drop tokens. Empty = all tables. |
 | `lootTableBlocklist` | `["minecraft:chests/spawn_bonus_chest"]` | Never drops from these tables. Same matching rules; the blocklist wins. |
@@ -63,7 +63,7 @@ Loot table matching: an entry containing `:` matches a full id or id prefix (`mi
 | `selectionMode` | `ALL_ITEMS` | `ALL_ITEMS` or `CONFIGURED_POOL`. |
 | `picksPerToken` | `1` | `1`–`16` picks granted by one token. |
 | `allItemsDefaultCount` | `1` | `1`–`64` items per pick in `ALL_ITEMS`, capped by the item's max stack size. |
-| `allItemsBlocklist` | 14 ids | Never offered in `ALL_ITEMS`: command/chain/repeating command blocks, barrier, structure block/void, jigsaw, debug stick, light, bedrock, knowledge book, spawner, end portal frame, `piratetoken:pirate_token`. |
+| `allItemsBlocklist` | 13 ids | Never offered in `ALL_ITEMS`: command/chain/repeating command blocks, barrier, structure block/void, jigsaw, debug stick, light, knowledge book, spawner, end portal frame, `piratetoken:pirate_token`. |
 | `blockSpawnEggs` | `true` | Exclude every spawn egg from `ALL_ITEMS`. |
 | `configuredPool` | 6 entries | Weighted pool for `CONFIGURED_POOL`; format below. |
 | `sessionTimeoutTicks` | `2400` | `200`–`24000` ticks a shop session stays valid (20 ticks = 1 second, so 2 minutes). |
@@ -130,13 +130,13 @@ The mod jar is written to `build/libs/piratetoken-0.1.0.jar`. `./gradlew check` 
 
 - There is no crafting recipe in 0.1.0: tokens come from chest loot or the creative **Tools & Utilities** tab.
 - Tokens are epic rarity, foil, and stack to 16.
-- For a short pack, `0.10`–`0.15` drop chance with a curated pool feels better than the default `0.08` over a huge `ALL_ITEMS` list.
+- For a short pack, `0.10`–`0.15` drop chance with a curated pool feels better than the ultra-rare default over a huge `ALL_ITEMS` list.
 - `picksPerToken = 2` plus a small pool makes each token feel like a choice rather than a slot machine.
 - Use `IN_CHEST` if you want tokens to be shareable/lootable; use `DIRECT_TO_PLAYER` if you want them bound to the opener and immune to chest theft.
 
 ## Español rápido
 
-- Las fichas salen de cofres según `dropChance` (por defecto `0.08`).
+- Las fichas salen de cofres según `dropChance` (por defecto 1 de cada 7000).
 - `selectionMode = "CONFIGURED_POOL"` + `picksPerToken = 2` = tienda curada con dos elecciones.
 - `deliveryMode = "IN_CHEST"` deja la ficha en el cofre; `DIRECT_TO_PLAYER` se la da al jugador que lo abre.
 - `lootTableAllowlist = ["chests/"]` cubre cofres de vanilla, mods, Lootr y Quark.

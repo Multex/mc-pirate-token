@@ -34,7 +34,7 @@ public final class PirateTokenCommonConfig {
 
         b.push("drop");
         DROP_CHANCE = b.comment("Chance (0.0 to 1.0) that a matching chest loot roll also yields a Pirate Token.")
-                .defineInRange("dropChance", 0.08, 0.0, 1.0);
+                .defineInRange("dropChance", 1.0 / 7000, 0.0, 1.0); // 1 in 7,000
         DELIVERY_MODE = b.comment("DIRECT_TO_PLAYER gives the token to the player who opened the chest (falls back to the chest",
                         "for hoppers, minecarts without a player, or fake players). IN_CHEST always puts it in the loot.")
                 .defineEnum("deliveryMode", DeliveryMode.DIRECT_TO_PLAYER);
@@ -64,7 +64,7 @@ public final class PirateTokenCommonConfig {
                 .defineListAllowEmpty(List.of("allItemsBlocklist"), () -> List.of(
                         "minecraft:command_block", "minecraft:chain_command_block", "minecraft:repeating_command_block",
                         "minecraft:barrier", "minecraft:structure_block", "minecraft:structure_void", "minecraft:jigsaw",
-                        "minecraft:debug_stick", "minecraft:light", "minecraft:bedrock", "minecraft:knowledge_book",
+                        "minecraft:debug_stick", "minecraft:light", "minecraft:knowledge_book",
                         "minecraft:spawner", "minecraft:end_portal_frame", "piratetoken:pirate_token"),
                         PirateTokenCommonConfig::isString);
         BLOCK_SPAWN_EGGS = b.comment("Exclude every spawn egg from ALL_ITEMS mode.")
