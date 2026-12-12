@@ -43,6 +43,10 @@
 	# Example: blockBlocklist = ["minecraft:ender_chest"]
 	blockBlocklist = []
 
+	# Ticks a chest stays closed after a player's click rolls a token, then it opens by itself.
+	# 140 = 6.45s reveal animation + 0.55s pause. 0 opens the chest immediately. Range 0-400.
+	chestOpenDelayTicks = 140
+
 [shop]
 	# ALL_ITEMS         = every registered item minus allItemsBlocklist/spawn eggs.
 	# CONFIGURED_POOL   = only the entries in configuredPool below.

@@ -2,16 +2,18 @@
 
 `piratetoken` · Minecraft **1.20.1** · Forge **47.4.28** · MIT · by Multex
 
-Chest loot occasionally contains a **Pirate Token**. Right-click it, sit through a short golden reveal, then pick your treasure from a themed shop. Drops and rewards are validated on the server, so packs can hand out strong items without handing out dupes.
+Chest loot occasionally contains a **Pirate Token**, triggering a 3-act chest reveal animation right when found. Right-click the token at any time to open the themed treasure shop immediately. Drops and rewards are validated on the server, so packs can hand out strong items without handing out dupes.
 
 > **Español rápido:** las fichas pirata aparecen en cofres; al usarlas abren una tienda dorada donde eliges tu tesoro. La configuración del servidor está en `config/piratetoken-common.toml` y la animación en `config/piratetoken-client.toml`. Hay ejemplos listos en [`docs/examples/`](docs/examples/).
 
 ## Features
 
 - **Chest acquisition** — a Forge Global Loot Modifier adds a token to matching chest loot rolls. Drop chance, loot-table allow/block lists, and container-block allow/block lists are all configurable. Tokens can go directly to the opener or into the chest.
-- **Native reveal animation** — no shaders: a server-side gold-nugget burst followed by a client 2D intro with a golden flash, shard burst, spring-pop medallion, and sliding pirate banner (~1.65 s, skippable). Optional vanilla totem pop.
+- **Native 3-act chest reveal**: no shaders. When a chest drops a token, a client 3-act sequence plays in sync with the original `piratetoken:pirate_token_reveal` sound (6.45 s): (1) expanding golden shockwave rings, then a 3D spinning token rising above the chest and hovering while its spin and glow build up (`0.00–1.60s`), (2) climax slam particle burst on the audio peak, optional vanilla totem pop, and a non-blocking upper-screen medallion + winged golden banner visible even over an open chest GUI (`1.60–5.60s`), and (3) closing whoosh with smooth shrink & fade-out (`5.60–6.45s`). The chest stays closed for `chestOpenDelayTicks = 140` so the reveal finishes before it opens. Right-clicking the token opens the shop directly.
 - **Pirate Shop** — dark timber and riveted gold panel. `ALL_ITEMS` offers every registered item that is enabled and not blocklisted, minus spawn eggs when configured; `CONFIGURED_POOL` offers your curated entries with min/max counts. Search matches item name, item id, or `@modid` (multiple terms are ANDed). Supports 1–16 picks per token, including picking the same entry more than once.
 - **Server-authoritative claims** — the client sends a session id plus item ids. The server checks the session, pick count, registry/enabled state, blocklist, spawn eggs, and pool membership; only then does it consume exactly one token and hand out server-rolled counts. Sessions are removed atomically *before* validation, so replayed or concurrent claim packets fail.
+
+Test command: `/piratetoken spawnchest [loot_table]` (permission level 2) spawns a chest two blocks in front of you with the given loot table, defaulting to `minecraft:chests/simple_dungeon`.
 
 ## Modpack compatibility
 
@@ -50,6 +52,7 @@ The server's common config is authoritative. The server sends the active selecti
 | `lootTableBlocklist` | `["minecraft:chests/spawn_bonus_chest"]` | Never drops from these tables. Same matching rules; the blocklist wins. |
 | `blockAllowlist` | `[]` | Container blocks, as `mod:block` or `#namespace:tag`. Empty = any block. Only checked when the loot origin has a block entity. |
 | `blockBlocklist` | `[]` | Never drops from these containers. Same syntax; wins over the allowlist. |
+| `chestOpenDelayTicks` | `140` | `0`–`400`. When a player's click on an unopened loot chest rolls a token, the chest stays closed this long (6.45s reveal + 0.55s pause), then opens by itself. Clicks on it meanwhile are ignored. `0` opens immediately. |
 
 Loot table matching: an entry containing `:` matches a full id or id prefix (`minecraft:chests/`); an entry without `:` matches anywhere in the path (`chests/`). That is why the default survives Lootr and Quark without per-mod entries.
 
@@ -72,11 +75,11 @@ All keys below live under the `animation` section of `config/piratetoken-client.
 
 | Key | Default | Notes |
 |---|---|---|
-| `enabled` | `true` | Play the reveal animation. `false` opens the shop directly. |
-| `durationMultiplier` | `1.0` | `0.25`–`2.5`. Scales the ~1.65 s intro (`0.25` ≈ 0.41 s, `2.5` ≈ 4.1 s). |
-| `skipToShopDirectly` | `false` | Skip everything and open the shop immediately. Overrides the other animation keys. |
-| `playVanillaTotemPop` | `true` | Show the vanilla totem pop when the token is used. Only applies when the animation is enabled and not skipped. |
-| `soundVolume` | `0.85` | `0.0`–`1.0`. Scales the shop's UI sounds; token and claim sounds are played by the server at fixed volume. |
+| `enabled` | `true` | Play the 3-act chest-drop reveal animation. `false` disables the reveal. |
+| `durationMultiplier` | `1.0` | `0.25`–`2.5`. Scales the ~7.92 s 3-act reveal visuals (`0.25` ≈ 1.98 s, `2.5` ≈ 19.8 s). The `piratetoken:pirate_token_reveal` sound keeps its own 7.92 s length, so it only lines up with the visuals at `1.0`. |
+| `skipToShopDirectly` | `false` | Legacy option kept for compatibility; right-clicking a token always opens the shop directly. |
+| `playVanillaTotemPop` | `true` | Show the vanilla totem pop at the chest reveal climax. Only applies when `enabled = true`. |
+| `soundVolume` | `0.85` | `0.0`–`1.0`. Scales the reveal sound (`piratetoken:pirate_token_reveal`) and shop UI sounds; server-side token-use and claim sounds play at fixed volume. |
 
 ### Pool entry format
 

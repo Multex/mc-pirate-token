@@ -6,21 +6,21 @@
 # All keys below exist in PirateTokenClientConfig.java and live under [animation].
 
 [animation]
-	# false opens the shop immediately, same as skipToShopDirectly = true.
+	# false disables the 3-act chest-drop reveal animation.
 	enabled = true
 
-	# Scales the ~1.65 s intro. Range 0.25..2.5.
-	# 0.35 ≈ 0.58 s — snappy but still visible.
+	# Scales the ~7.92 s 3-act chest reveal visuals. Range 0.25..2.5.
+	# 0.35 ≈ 2.77 s: snappy but still visible. The piratetoken:pirate_token_reveal
+	# sound always plays at its own 7.92 s length, so values other than 1.0 drift from it.
 	durationMultiplier = 0.35
 
-	# true overrides the other animation keys and opens the shop instantly.
-	# Use this on servers where players open many tokens in a row.
+	# Legacy option kept for compatibility; right-clicking a token opens the shop directly.
 	skipToShopDirectly = false
 
-	# Show the vanilla totem pop when the token is used.
-	# Only applies when enabled = true and skipToShopDirectly = false.
+	# Show the vanilla totem pop at the chest reveal climax.
+	# Only applies when enabled = true.
 	playVanillaTotemPop = true
 
-	# Shop UI sound volume, 0.0..1.0. 0.0 mutes the shop's UI sounds.
-	# Token-use and reward sounds are server-side and not scaled by this.
+	# Reveal and shop UI sound volume, 0.0..1.0. 0.0 mutes client-side reveal and UI sounds.
+	# Server-side token-use and reward sounds are not scaled by this.
 	soundVolume = 0.5
