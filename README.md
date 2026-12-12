@@ -124,7 +124,7 @@ Requires JDK 17; the Gradle toolchain targets Java 17. Point `JAVA_HOME` at a JD
 JAVA_HOME=/path/to/jdk-17 ./gradlew clean check build
 ```
 
-The mod jar is written to `build/libs/piratetoken-0.1.0.jar`. `./gradlew check` runs the unit tests, and `./gradlew runClient` / `./gradlew runServer` launch a development instance.
+The mod jar is written to `build/libs/piratetoken-0.2.0.jar`. `./gradlew check` runs the unit tests, and `./gradlew runClient` / `./gradlew runServer` launch a development instance.
 
 ## Notes for pack authors
 
