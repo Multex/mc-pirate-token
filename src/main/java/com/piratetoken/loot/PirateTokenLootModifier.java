@@ -3,19 +3,25 @@ package com.piratetoken.loot;
 import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.piratetoken.chest.DelayedChestOpenManager;
 import com.piratetoken.config.BlockFilterRule;
 import com.piratetoken.config.ConfigCache;
 import com.piratetoken.config.LootTableFilter;
 import com.piratetoken.config.PirateTokenCommonConfig.DeliveryMode;
+import com.piratetoken.network.ModNetworking;
+import com.piratetoken.network.S2CTokenFoundRevealPacket;
 import com.piratetoken.registry.ModItems;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -57,15 +63,51 @@ public class PirateTokenLootModifier extends LootModifier {
             return generatedLoot;
         }
 
+        DelayedChestOpenManager.INSTANCE.markTokenDropped();
         ItemStack token = new ItemStack(ModItems.PIRATE_TOKEN.get());
         Entity opener = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        if (cfg.deliveryMode() == DeliveryMode.DIRECT_TO_PLAYER
-                && opener instanceof ServerPlayer sp && !(sp instanceof FakePlayer) && sp.isAlive()) {
-            ItemHandlerHelper.giveItemToPlayer(sp, token);
+        ServerPlayer recipient = isRealPlayer(opener) ? (ServerPlayer) opener : null;
+        Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
+        ServerLevel level = context.getLevel();
+        if (recipient == null && origin != null) {
+            // TNT, creepers, pistons, hoppers, modded breakers: no breaker entity, so reveal to the nearest player.
+            double best = REVEAL_RADIUS * REVEAL_RADIUS;
+            for (ServerPlayer p : level.players()) {
+                double d = p.distanceToSqr(origin);
+                if (isRealPlayer(p) && d <= best) {
+                    best = d;
+                    recipient = p;
+                }
+            }
+        }
+        if (cfg.deliveryMode() == DeliveryMode.DIRECT_TO_PLAYER && recipient != null) {
+            ItemHandlerHelper.giveItemToPlayer(recipient, token);
         } else {
             generatedLoot.add(token);
         }
+
+        Vec3 revealOrigin = origin != null ? origin
+                : recipient != null ? recipient.position().add(0.0, 1.0, 0.0) : null;
+        if (revealOrigin != null) {
+            level.sendParticles(ParticleTypes.WAX_ON,
+                    revealOrigin.x, revealOrigin.y, revealOrigin.z, 16, 0.35, 0.35, 0.35, 0.08);
+            level.sendParticles(ParticleTypes.END_ROD,
+                    revealOrigin.x, revealOrigin.y, revealOrigin.z, 12, 0.3, 0.35, 0.3, 0.09);
+            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.GOLD_NUGGET)),
+                    revealOrigin.x, revealOrigin.y, revealOrigin.z, 20, 0.3, 0.35, 0.3, 0.12);
+
+            if (recipient != null) {
+                ModNetworking.sendToPlayer(
+                        new S2CTokenFoundRevealPacket(revealOrigin.x, revealOrigin.y, revealOrigin.z), recipient);
+            }
+        }
         return generatedLoot;
+    }
+
+    private static final double REVEAL_RADIUS = 24.0;
+
+    private static boolean isRealPlayer(Entity e) {
+        return e instanceof ServerPlayer p && !(p instanceof FakePlayer) && p.isAlive() && !p.isSpectator();
     }
 
     // Only real container blocks are filtered; minecart/boat origins (rail, air, water) have no block entity.

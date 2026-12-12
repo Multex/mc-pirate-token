@@ -1,7 +1,5 @@
 package com.piratetoken.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.piratetoken.PirateTokenMod;
 import com.piratetoken.config.PirateTokenClientConfig;
 import com.piratetoken.config.PirateTokenCommonConfig.SelectionMode;
@@ -10,9 +8,7 @@ import com.piratetoken.network.C2SClaimRewardPacket;
 import com.piratetoken.network.ModNetworking;
 import com.piratetoken.network.S2COpenPirateShopPacket;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -36,12 +32,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 
 /**
- * Pirate Treasure Shop screen with an opening golden reveal sequence and a virtualized,
- * searchable item grid backed by dark timber and riveted gold styling.
+ * Pirate Treasure Shop screen with a virtualized, searchable item grid
+ * backed by dark timber and riveted gold styling.
  */
 public class PirateShopScreen extends Screen {
     private static final ResourceLocation MEDALLION_TEX =
@@ -75,25 +70,10 @@ public class PirateShopScreen extends Screen {
     ) {
     }
 
-    private record BurstShard(
-            float angleRad,
-            float speed,
-            float size,
-            float spinSpeed,
-            int color
-    ) {
-    }
-
     private final S2COpenPirateShopPacket packet;
     private final List<ShopEntry> allEntries;
     private final List<ShopEntry> filteredEntries = new ArrayList<>();
     private final List<ShopEntry> selected = new ArrayList<>();
-    private final List<BurstShard> burstShards = new ArrayList<>();
-
-    private final boolean introEnabled;
-    private final float introDurationMs;
-    private final long introStartMs;
-    private boolean introFinished;
 
     private String searchQuery = "";
     private int scrollRow = 0;
@@ -118,32 +98,6 @@ public class PirateShopScreen extends Screen {
         this.packet = packet;
         this.allEntries = buildCatalog(packet);
         this.filteredEntries.addAll(this.allEntries);
-
-        boolean playAnim = PirateTokenClientConfig.ANIMATION_ENABLED.get()
-                && !PirateTokenClientConfig.SKIP_TO_SHOP_DIRECTLY.get();
-        this.introEnabled = playAnim;
-        this.introFinished = !playAnim;
-        this.introDurationMs = 1650.0f * PirateTokenClientConfig.DURATION_MULTIPLIER.get().floatValue();
-        this.introStartMs = Util.getMillis();
-
-        if (playAnim) {
-            initBurstShards();
-            playUiSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.35f, 0.55f);
-        }
-    }
-
-    private void initBurstShards() {
-        Random rng = new Random(packet.sessionId().getMostSignificantBits());
-        int[] palette = {0xFFFFE066, 0xFFF4C542, 0xFFFF9E1B, 0xFFFFF4B8};
-        for (int i = 0; i < 28; i++) {
-            float baseAngle = (float) ((Math.PI * 2.0 * i) / 28.0);
-            float jitter = (rng.nextFloat() - 0.5f) * 0.22f;
-            float speed = 55.0f + rng.nextFloat() * 115.0f;
-            float size = 3.0f + rng.nextFloat() * 4.5f;
-            float spin = (rng.nextFloat() - 0.5f) * 8.0f;
-            int color = palette[rng.nextInt(palette.length)];
-            burstShards.add(new BurstShard(baseAngle + jitter, speed, size, spin, color));
-        }
     }
 
     private static List<ShopEntry> buildCatalog(S2COpenPirateShopPacket packet) {
@@ -254,36 +208,7 @@ public class PirateShopScreen extends Screen {
         this.addRenderableWidget(this.cancelButton);
 
         updateButtonsState();
-        setShopWidgetsVisible(this.introFinished);
-        if (this.introFinished) {
-            this.setInitialFocus(this.searchBox);
-        }
-    }
-
-    private void setShopWidgetsVisible(boolean visible) {
-        if (this.searchBox != null) {
-            this.searchBox.setVisible(visible);
-        }
-        if (this.clearButton != null) {
-            this.clearButton.visible = visible;
-        }
-        if (this.claimButton != null) {
-            this.claimButton.visible = visible;
-        }
-        if (this.cancelButton != null) {
-            this.cancelButton.visible = visible;
-        }
-    }
-
-    private void finishIntro() {
-        if (this.introFinished) {
-            return;
-        }
-        this.introFinished = true;
-        setShopWidgetsVisible(true);
-        if (this.searchBox != null) {
-            this.setFocused(this.searchBox);
-        }
+        this.setInitialFocus(this.searchBox);
     }
 
     private void onSearchChanged(String query) {
@@ -357,7 +282,7 @@ public class PirateShopScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        if (this.searchBox != null && this.introFinished) {
+        if (this.searchBox != null) {
             this.searchBox.tick();
         }
     }
@@ -370,125 +295,10 @@ public class PirateShopScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(guiGraphics);
-
-        float progress = 1.0f;
-        if (!this.introFinished) {
-            progress = Mth.clamp((Util.getMillis() - this.introStartMs) / Math.max(1.0f, this.introDurationMs), 0.0f, 1.0f);
-            if (progress >= 1.0f) {
-                finishIntro();
-            }
-        }
-
-        if (this.introFinished) {
-            renderShopPanel(guiGraphics, mouseX, mouseY, partialTick, 1.0f);
-        } else {
-            if (progress >= 0.85f) {
-                float shopAlpha = (progress - 0.85f) / 0.15f;
-                setShopWidgetsVisible(true);
-                renderShopPanel(guiGraphics, mouseX, mouseY, partialTick, shopAlpha);
-            }
-            float introAlpha = (progress >= 0.85f) ? 1.0f - ((progress - 0.85f) / 0.15f) : 1.0f;
-            renderIntroAnimation(guiGraphics, progress, introAlpha);
-        }
+        renderShopPanel(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderIntroAnimation(GuiGraphics guiGraphics, float t, float overlayAlpha) {
-        int cx = this.width / 2;
-        int cy = this.height / 2;
-
-        // 0.00 - 0.28: Golden flash & bursting 2D angular shard particles
-        if (t <= 0.34f) {
-            float flashNorm = t / 0.34f;
-            float flashAlpha = (t < 0.08f)
-                    ? (t / 0.08f)
-                    : Math.max(0.0f, 1.0f - (t - 0.08f) / 0.24f);
-            int goldGlow = withAlpha(0xFFFFD95A, flashAlpha * 0.42f * overlayAlpha);
-            int amberEdge = withAlpha(0xFFFF9E1B, flashAlpha * 0.22f * overlayAlpha);
-            guiGraphics.fillGradient(0, 0, this.width, this.height, amberEdge, goldGlow);
-
-            PoseStack pose = guiGraphics.pose();
-            for (BurstShard shard : this.burstShards) {
-                float dist = shard.speed * easeOutCubic(flashNorm);
-                float sx = cx + Mth.cos(shard.angleRad) * dist;
-                float sy = cy + Mth.sin(shard.angleRad) * dist;
-                float shardFade = Math.max(0.0f, 1.0f - flashNorm * 0.85f) * overlayAlpha;
-                int half = Math.max(1, Math.round(shard.size * 0.5f));
-
-                pose.pushPose();
-                pose.translate(sx, sy, 200);
-                pose.mulPose(Axis.ZP.rotation(shard.angleRad + flashNorm * shard.spinSpeed));
-                guiGraphics.fill(-half, -half, half, half, withAlpha(shard.color, shardFade));
-                pose.popPose();
-            }
-        }
-
-        // 0.15 - 0.85 (crossfading out in 0.85 - 1.00): Medallion spring pop + sliding pirate banner
-        if (t >= 0.12f) {
-            float popProgress = Mth.clamp((t - 0.12f) / 0.40f, 0.0f, 1.0f);
-            float scale = easeOutBack(popProgress);
-            float elemAlpha = Mth.clamp((t - 0.12f) / 0.12f, 0.0f, 1.0f) * overlayAlpha;
-
-            if (elemAlpha > 0.01f && scale > 0.01f) {
-                PoseStack pose = guiGraphics.pose();
-                pose.pushPose();
-                pose.translate(cx, cy - 34.0f, 250.0f);
-                pose.scale(scale, scale, 1.0f);
-                guiGraphics.setColor(1.0f, 1.0f, 1.0f, elemAlpha);
-                guiGraphics.blit(MEDALLION_TEX, -32, -32, 0, 0, 64, 64, 64, 64);
-                guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
-                pose.popPose();
-            }
-
-            float bannerProgress = Mth.clamp((t - 0.22f) / 0.34f, 0.0f, 1.0f);
-            if (bannerProgress > 0.01f && overlayAlpha > 0.01f) {
-                float slide = easeOutCubic(bannerProgress);
-                int bannerW = Math.min(264, this.width - 24);
-                int bannerH = 40;
-                int targetX = cx - bannerW / 2;
-                int startX = cx - bannerW / 2 - 48;
-                int bx = Math.round(Mth.lerp(slide, startX, targetX));
-                int by = cy + 12;
-
-                float bannerAlpha = slide * overlayAlpha;
-                drawBeveledBox(guiGraphics, bx, by, bannerW, bannerH,
-                        withAlpha(0xFF3B2313, bannerAlpha * 0.96f),
-                        withAlpha(COL_GOLD_LIGHT, bannerAlpha),
-                        withAlpha(COL_GOLD_DARK, bannerAlpha),
-                        withAlpha(COL_OUTLINE, bannerAlpha));
-
-                // Diagonal gold shimmer sweep across the banner
-                if (t >= 0.42f && t <= 0.85f) {
-                    float sweep = (t - 0.42f) / 0.43f;
-                    int shimmerX = bx + Math.round(Mth.lerp(sweep, -36.0f, bannerW + 36.0f));
-                    guiGraphics.enableScissor(bx + 2, by + 2, bx + bannerW - 2, by + bannerH - 2);
-                    PoseStack pose = guiGraphics.pose();
-                    pose.pushPose();
-                    pose.translate(shimmerX, by + bannerH / 2.0f, 260.0f);
-                    pose.mulPose(Axis.ZP.rotationDegrees(24.0f));
-                    guiGraphics.fill(-10, -bannerH, 10, bannerH, withAlpha(0xFFFFF4B8, 0.28f * bannerAlpha));
-                    pose.popPose();
-                    guiGraphics.disableScissor();
-                }
-
-                if (bannerAlpha > 0.04f) {
-                    Component title = Component.translatable("gui.piratetoken.banner.title");
-                    Component sub = Component.translatable("gui.piratetoken.banner.subtitle");
-                    guiGraphics.drawCenteredString(this.font, title, bx + bannerW / 2, by + 8,
-                            withAlpha(COL_ACTIVE_HIGHLIGHT, bannerAlpha));
-                    guiGraphics.drawCenteredString(this.font, sub, bx + bannerW / 2, by + 22,
-                            withAlpha(COL_TEXT_CREAM, bannerAlpha));
-                }
-            }
-        }
-
-        if (overlayAlpha > 0.04f) {
-            Component skipHint = Component.translatable("gui.piratetoken.skip_hint");
-            guiGraphics.drawCenteredString(this.font, skipHint, cx, this.height - 18,
-                    withAlpha(COL_TEXT_MUTED, 0.75f * overlayAlpha));
-        }
-    }
-
-    private void renderShopPanel(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, float alpha) {
+    private void renderShopPanel(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         drawBeveledBox(guiGraphics, this.panelLeft, this.panelTop, PANEL_W, this.panelHeight,
                 COL_PANEL_BG, COL_GOLD_LIGHT, COL_GOLD_DARK, COL_OUTLINE);
 
@@ -569,14 +379,8 @@ public class PirateShopScreen extends Screen {
         renderScrollbar(guiGraphics, gridH);
         ShopEntry hoveredTrayEntry = renderSelectionTray(guiGraphics, mouseX, mouseY);
 
-        if (alpha < 0.99f) {
-            guiGraphics.fill(this.panelLeft, this.panelTop,
-                    this.panelLeft + PANEL_W, this.panelTop + this.panelHeight,
-                    withAlpha(COL_PANEL_BG, 1.0f - alpha));
-        }
-
         ShopEntry tooltipTarget = hoveredEntry != null ? hoveredEntry : hoveredTrayEntry;
-        if (this.introFinished && tooltipTarget != null) {
+        if (tooltipTarget != null) {
             renderEntryTooltip(guiGraphics, tooltipTarget, mouseX, mouseY);
         }
     }
@@ -676,14 +480,6 @@ public class PirateShopScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.introFinished) {
-            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-                finishIntro();
-                return true;
-            }
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
-
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             int gridW = COLS * SLOT_SIZE;
             int gridH = this.visibleRows * SLOT_SIZE;
@@ -764,9 +560,6 @@ public class PirateShopScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (!this.introFinished) {
-            return true;
-        }
         int maxScroll = getMaxScrollRow();
         if (maxScroll > 0) {
             int step = delta > 0 ? -1 : 1;
@@ -774,23 +567,6 @@ public class PirateShopScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.introFinished) {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                this.onClose();
-                return true;
-            }
-            if (keyCode != GLFW.GLFW_KEY_LEFT_SHIFT && keyCode != GLFW.GLFW_KEY_RIGHT_SHIFT
-                    && keyCode != GLFW.GLFW_KEY_LEFT_CONTROL && keyCode != GLFW.GLFW_KEY_RIGHT_CONTROL
-                    && keyCode != GLFW.GLFW_KEY_LEFT_ALT && keyCode != GLFW.GLFW_KEY_RIGHT_ALT) {
-                finishIntro();
-                return true;
-            }
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private static void playUiSound(net.minecraft.sounds.SoundEvent sound, float pitch, float baseScale) {
@@ -809,23 +585,6 @@ public class PirateShopScreen extends Screen {
         guiGraphics.hLine(x + 1, x + w - 2, y + h - 2, darkBorder);
         guiGraphics.vLine(x + w - 2, y + 1, y + h - 2, darkBorder);
         guiGraphics.renderOutline(x, y, w, h, outerOutline);
-    }
-
-    private static int withAlpha(int argb, float alpha) {
-        int a = Mth.clamp(Math.round(alpha * ((argb >>> 24) & 0xFF)), 0, 255);
-        return (a << 24) | (argb & 0x00FFFFFF);
-    }
-
-    private static float easeOutCubic(float x) {
-        float inv = 1.0f - Mth.clamp(x, 0.0f, 1.0f);
-        return 1.0f - inv * inv * inv;
-    }
-
-    private static float easeOutBack(float x) {
-        float t = Mth.clamp(x, 0.0f, 1.0f) - 1.0f;
-        float c1 = 1.70158f;
-        float c3 = c1 + 1.0f;
-        return 1.0f + c3 * t * t * t + c1 * t * t;
     }
 
     /** Thematic timber-and-gold button preserving vanilla focus, narration, and keyboard support. */

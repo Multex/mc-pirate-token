@@ -35,6 +35,12 @@ public final class ModNetworking {
                 .decoder(C2SClaimRewardPacket::decode)
                 .consumerNetworkThread(C2SClaimRewardPacket::handle)
                 .add();
+
+        CHANNEL.messageBuilder(S2CTokenFoundRevealPacket.class, nextPacketId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(S2CTokenFoundRevealPacket::encode)
+                .decoder(S2CTokenFoundRevealPacket::decode)
+                .consumerNetworkThread(S2CTokenFoundRevealPacket::handle)
+                .add();
     }
 
     public static void sendToPlayer(Object packet, ServerPlayer player) {
