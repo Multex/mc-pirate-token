@@ -63,15 +63,15 @@ public class PirateTokenLootModifier extends LootModifier {
             return generatedLoot;
         }
 
-        DelayedChestOpenManager.INSTANCE.markTokenDropped();
-        ItemStack token = new ItemStack(ModItems.PIRATE_TOKEN.get());
         Entity opener = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        ServerPlayer recipient = isRealPlayer(opener) ? (ServerPlayer) opener : null;
         Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
+        // A breaker farther than the radius (quarries, remote-break mods) counts as no one; the nearest player check below decides.
+        ServerPlayer recipient = isRealPlayer(opener) && (origin == null || opener.distanceToSqr(origin) <= UNATTENDED_RADIUS * UNATTENDED_RADIUS)
+                ? (ServerPlayer) opener : null;
         ServerLevel level = context.getLevel();
         if (recipient == null && origin != null) {
             // TNT, creepers, pistons, hoppers, modded breakers: no breaker entity, so reveal to the nearest player.
-            double best = REVEAL_RADIUS * REVEAL_RADIUS;
+            double best = UNATTENDED_RADIUS * UNATTENDED_RADIUS;
             for (ServerPlayer p : level.players()) {
                 double d = p.distanceToSqr(origin);
                 if (isRealPlayer(p) && d <= best) {
@@ -80,31 +80,33 @@ public class PirateTokenLootModifier extends LootModifier {
                 }
             }
         }
-        if (cfg.deliveryMode() == DeliveryMode.DIRECT_TO_PLAYER && recipient != null) {
+        if (recipient == null) {
+            // Nobody close enough to claim it: the token is lost rather than left for whoever wanders by.
+            return generatedLoot;
+        }
+
+        DelayedChestOpenManager.INSTANCE.markTokenDropped();
+        ItemStack token = new ItemStack(ModItems.PIRATE_TOKEN.get());
+        if (cfg.deliveryMode() == DeliveryMode.DIRECT_TO_PLAYER) {
             ItemHandlerHelper.giveItemToPlayer(recipient, token);
         } else {
             generatedLoot.add(token);
         }
 
-        Vec3 revealOrigin = origin != null ? origin
-                : recipient != null ? recipient.position().add(0.0, 1.0, 0.0) : null;
-        if (revealOrigin != null) {
-            level.sendParticles(ParticleTypes.WAX_ON,
-                    revealOrigin.x, revealOrigin.y, revealOrigin.z, 16, 0.35, 0.35, 0.35, 0.08);
-            level.sendParticles(ParticleTypes.END_ROD,
-                    revealOrigin.x, revealOrigin.y, revealOrigin.z, 12, 0.3, 0.35, 0.3, 0.09);
-            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.GOLD_NUGGET)),
-                    revealOrigin.x, revealOrigin.y, revealOrigin.z, 20, 0.3, 0.35, 0.3, 0.12);
+        Vec3 revealOrigin = origin != null ? origin : recipient.position().add(0.0, 1.0, 0.0);
+        level.sendParticles(ParticleTypes.WAX_ON,
+                revealOrigin.x, revealOrigin.y, revealOrigin.z, 16, 0.35, 0.35, 0.35, 0.08);
+        level.sendParticles(ParticleTypes.END_ROD,
+                revealOrigin.x, revealOrigin.y, revealOrigin.z, 12, 0.3, 0.35, 0.3, 0.09);
+        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.GOLD_NUGGET)),
+                revealOrigin.x, revealOrigin.y, revealOrigin.z, 20, 0.3, 0.35, 0.3, 0.12);
 
-            if (recipient != null) {
-                ModNetworking.sendToPlayer(
-                        new S2CTokenFoundRevealPacket(revealOrigin.x, revealOrigin.y, revealOrigin.z), recipient);
-            }
-        }
+        ModNetworking.sendToPlayer(
+                new S2CTokenFoundRevealPacket(revealOrigin.x, revealOrigin.y, revealOrigin.z), recipient);
         return generatedLoot;
     }
 
-    private static final double REVEAL_RADIUS = 24.0;
+    private static final double UNATTENDED_RADIUS = 10.0;
 
     private static boolean isRealPlayer(Entity e) {
         return e instanceof ServerPlayer p && !(p instanceof FakePlayer) && p.isAlive() && !p.isSpectator();
