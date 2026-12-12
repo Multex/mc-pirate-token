@@ -1,5 +1,6 @@
 package com.piratetoken.network;
 
+import com.piratetoken.PirateTokenMod;
 import com.piratetoken.config.ConfigCache;
 import com.piratetoken.config.PirateTokenCommonConfig.SelectionMode;
 import com.piratetoken.config.PoolEntry;
@@ -92,6 +93,10 @@ public record C2SClaimRewardPacket(UUID sessionId, List<ResourceLocation> select
         for (ItemStack reward : rewards) {
             giveSplitStacks(player, reward);
         }
+        PirateTokenMod.LOGGER.info("[PirateToken] {} ({}) claimed {} in {} at {}",
+                player.getGameProfile().getName(), player.getUUID(),
+                rewards.stream().map(r -> r.getCount() + "x " + ForgeRegistries.ITEMS.getKey(r.getItem())).toList(),
+                player.level().dimension().location(), player.blockPosition().toShortString());
 
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.15f);
