@@ -33,13 +33,14 @@ public final class ConfigCache {
             boolean blockSpawnEggs,
             List<PoolEntry> configuredPool,
             int sessionTimeoutTicks,
-            int useCooldownTicks) {
+            int useCooldownTicks,
+            int chestOpenDelayTicks) {
     }
 
     // Before the config loads: no drops, fallback pool, spec defaults elsewhere.
     private static final Snapshot UNLOADED = new Snapshot(0.0, DeliveryMode.DIRECT_TO_PLAYER, List.of("chests/"),
             List.of(), BlockFilterRule.EMPTY, BlockFilterRule.EMPTY, SelectionMode.ALL_ITEMS, 1, 1, Set.of(), true,
-            PoolEntryParser.DEFAULT_FALLBACK_POOL, 2400, 20);
+            PoolEntryParser.DEFAULT_FALLBACK_POOL, 2400, 20, 140);
 
     // Written by the config watcher thread, read on the server thread.
     private static volatile Snapshot current = UNLOADED;
@@ -84,7 +85,8 @@ public final class ConfigCache {
                 PirateTokenCommonConfig.BLOCK_SPAWN_EGGS.get(),
                 pool,
                 PirateTokenCommonConfig.SESSION_TIMEOUT_TICKS.get(),
-                PirateTokenCommonConfig.USE_COOLDOWN_TICKS.get());
+                PirateTokenCommonConfig.USE_COOLDOWN_TICKS.get(),
+                PirateTokenCommonConfig.CHEST_OPEN_DELAY_TICKS.get());
     }
 
     private static boolean isRealItem(ResourceLocation id) {

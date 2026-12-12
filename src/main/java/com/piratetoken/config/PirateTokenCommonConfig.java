@@ -18,6 +18,7 @@ public final class PirateTokenCommonConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LOOT_TABLE_BLOCKLIST;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> BLOCK_ALLOWLIST;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> BLOCK_BLOCKLIST;
+    public static final ForgeConfigSpec.IntValue CHEST_OPEN_DELAY_TICKS;
 
     public static final ForgeConfigSpec.EnumValue<SelectionMode> SELECTION_MODE;
     public static final ForgeConfigSpec.IntValue PICKS_PER_TOKEN;
@@ -47,6 +48,9 @@ public final class PirateTokenCommonConfig {
                 .defineListAllowEmpty(List.of("blockAllowlist"), List::of, PirateTokenCommonConfig::isString);
         BLOCK_BLOCKLIST = b.comment("Container blocks that never drop tokens, as 'mod:block' or '#namespace:tag'.")
                 .defineListAllowEmpty(List.of("blockBlocklist"), List::of, PirateTokenCommonConfig::isString);
+        CHEST_OPEN_DELAY_TICKS = b.comment("Ticks a chest stays closed after a player's click rolls a token, so the reveal plays first.",
+                        "Default 140 = 7.00s (6.45s reveal + 0.55s pause). 0 opens the chest immediately.")
+                .defineInRange("chestOpenDelayTicks", 140, 0, 400);
         b.pop();
 
         b.push("shop");
