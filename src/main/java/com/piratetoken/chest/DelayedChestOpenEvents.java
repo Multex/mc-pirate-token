@@ -55,7 +55,11 @@ public final class DelayedChestOpenEvents {
         DelayedChestOpenManager.INSTANCE.beginPreRoll();
         boolean dropped;
         try {
-            container.unpackLootTable(player);
+            if (LootrCompat.isLootrChest(container)) {
+                LootrCompat.preRoll(container, player);
+            } else {
+                container.unpackLootTable(player);
+            }
         } finally {
             dropped = DelayedChestOpenManager.INSTANCE.endPreRollAndCheck();
         }
