@@ -96,7 +96,7 @@ configuredPool = [
 - Counts are inclusive and must stay within `1`–`64`; if `min > max` they are swapped automatically.
 - Weights are `1`–`10000`. Ids are lowercase; a missing namespace defaults to `minecraft`.
 - Malformed lines and unknown items are skipped with a `[piratetoken-common.toml]` warning in the log.
-- **Weight caveat (0.1.0):** weights are parsed, validated, and stored, but the shop lets the player choose freely, so they do not bias selection. Only `min`/`max` affect the reward count.
+- **Weight caveat (0.2.0):** weights are parsed, validated, and stored, but the shop lets the player choose freely, so they do not bias selection. Only `min`/`max` affect the reward count.
 - If nothing valid remains, the built-in fallback pool is used.
 
 ### Safe fallbacks
@@ -128,7 +128,7 @@ The mod jar is written to `build/libs/piratetoken-0.1.0.jar`. `./gradlew check` 
 
 ## Notes for pack authors
 
-- There is no crafting recipe in 0.1.0: tokens come from chest loot or the creative **Tools & Utilities** tab.
+- There is no crafting recipe in 0.2.0: tokens come from chest loot or the creative **Tools & Utilities** tab.
 - Tokens are epic rarity, foil, and stack to 16.
 - For a short pack, `0.10`–`0.15` drop chance with a curated pool feels better than the ultra-rare default over a huge `ALL_ITEMS` list.
 - `picksPerToken = 2` plus a small pool makes each token feel like a choice rather than a slot machine.

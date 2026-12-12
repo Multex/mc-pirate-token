@@ -90,7 +90,7 @@
 	# Unknown items and malformed lines are skipped with a warning; an empty result uses the
 	# built-in fallback pool.
 	#
-	# Weight note (0.1.0): weights are validated and stored, but the shop is player-choice,
+	# Weight note (0.2.0): weights are validated and stored, but the shop is player-choice,
 	# so they do NOT bias picks. Only the min/max counts affect the reward.
 	#
 	# All entries below are vanilla 1.20.1, so this file works without other mods.
