@@ -1,0 +1,11 @@
+{
+  "pirate_token_reveal": {
+    "subtitle": "subtitles.piratetoken.pirate_token_reveal",
+    "sounds": [
+      {
+        "name": "piratetoken:pirate_token_reveal",
+        "stream": false
+      }
+    ]
+  }
+}

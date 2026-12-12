@@ -2,6 +2,7 @@
   "item.piratetoken.pirate_token": "Ficha Pirata",
   "tooltip.piratetoken.pirate_token.desc": "Úsala para elegir en la tienda del tesoro pirata",
   "gui.piratetoken.banner.title": "ACCESO A LA TIENDA PIRATA",
+  "gui.piratetoken.banner_you_found": "ENCONTRASTE",
   "gui.piratetoken.banner.subtitle": "¡Elige tu tesoro!",
   "gui.piratetoken.shop.title": "Tienda del Tesoro Pirata",
   "gui.piratetoken.search_hint": "Buscar nombre, id o @mod",
@@ -17,5 +18,6 @@
   "message.piratetoken.session_expired": "Tu sesión de Ficha Pirata expiró. Usa la ficha de nuevo.",
   "message.piratetoken.invalid_selection": "Selección de tesoro no válida.",
   "message.piratetoken.missing_token": "Ya no tienes una Ficha Pirata en tu inventario.",
-  "message.piratetoken.claimed": "¡Tesoro pirata reclamado!"
+  "message.piratetoken.claimed": "¡Tesoro pirata reclamado!",
+  "subtitles.piratetoken.pirate_token_reveal": "Token Pirata revelado"
 }

@@ -2,6 +2,7 @@
   "item.piratetoken.pirate_token": "Pirate Token",
   "tooltip.piratetoken.pirate_token.desc": "Use it to pick from the pirate treasure shop",
   "gui.piratetoken.banner.title": "PIRATE SHOP ACCESS",
+  "gui.piratetoken.banner_you_found": "YOU FOUND",
   "gui.piratetoken.banner.subtitle": "Choose your treasure!",
   "gui.piratetoken.shop.title": "Pirate Treasure Shop",
   "gui.piratetoken.search_hint": "Search name, id, or @mod",
@@ -17,5 +18,6 @@
   "message.piratetoken.session_expired": "Your Pirate Token session expired. Use the token again.",
   "message.piratetoken.invalid_selection": "Invalid treasure selection.",
   "message.piratetoken.missing_token": "You no longer hold a Pirate Token.",
-  "message.piratetoken.claimed": "Pirate treasure claimed!"
+  "message.piratetoken.claimed": "Pirate treasure claimed!",
+  "subtitles.piratetoken.pirate_token_reveal": "Pirate Token revealed"
 }
